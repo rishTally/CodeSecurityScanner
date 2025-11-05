@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Scan Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .summary-card .number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .summary-card .label {
+            color: #666;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .critical { color: #d32f2f; }
+        .high { color: #f57c00; }
+        .medium { color: #fbc02d; }
+        .low { color: #388e3c; }
+        .total { color: #667eea; }
+        
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filters h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .filter-button {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9em;
+        }
+        
+        .filter-button:hover {
+            border-color: #667eea;
+        }
+        
+        .filter-button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .export-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .export-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .results-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #dee2e6;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        th:hover {
+            background: #e9ecef;
+        }
+        
+        th .sort-icon {
+            margin-left: 5px;
+            font-size: 0.8em;
+            color: #999;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            color: #555;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .file-path {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #2c3e50;
+            display: inline-block;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .file-path:hover {
+            max-width: none;
+            white-space: normal;
+            word-break: break-all;
+        }
+        
+        .line-number {
+            font-family: 'Courier New', monospace;
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9em;
+            display: inline-block;
+        }
+        
+        .line-number.na {
+            background: #f5f5f5;
+            color: #999;
+            font-weight: normal;
+        }
+        
+        .severity-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .severity-CRITICAL {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .severity-HIGH {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .severity-MEDIUM {
+            background: #fffde7;
+            color: #f57f17;
+        }
+        
+        .severity-LOW {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .severity-UNKNOWN {
+            background: #f5f5f5;
+            color: #757575;
+        }
+        
+        .tool-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e3f2fd;
+            color: #1565c0;
+            border-radius: 10px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        
+        .code-snippet {
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            color: #495057;
+        }
+        
+        .file-path {
+            max-width: 400px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .file-path:hover code {
+            background: #e3f2fd;
+            transition: all 0.3s;
+        }
+        
+        .line-number-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+        }
+        
+        .line-number-badge.na {
+            background: #e0e0e0;
+            color: #757575;
+            box-shadow: none;
+        }
+        
+        /* Modal for detailed view */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .modal-header h2 {
+            color: #333;
+            margin: 0;
+        }
+        
+        .close-modal {
+            font-size: 2em;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.2s;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .detail-row {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+        }
+        
+        .detail-value {
+            color: #333;
+            font-size: 1.05em;
+        }
+        
+        .detail-value code {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            display: block;
+            margin-top: 5px;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #e0e0e0;
+        }
+        
+        tr {
+            cursor: pointer;
+        }
+        
+        .file-location {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #2c3e50;
+            background: #f0f8ff;
+            padding: 8px !important;
+            word-break: break-all;
+        }
+        
+        .file-location strong {
+            color: #1565c0;
+        }
+        
+        .line-number {
+            background: #fff3e0;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1.05em;
+        }
+        
+        .description-cell {
+            max-width: 400px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: help;
+        }
+        
+        .description-cell:hover {
+            white-space: normal;
+            overflow: visible;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+        
+        .location-highlight {
+            background: linear-gradient(90deg, #e3f2fd 0%, #fff3e0 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .location-highlight .label {
+            font-size: 0.85em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .location-highlight .value {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            color: #1565c0;
+            font-weight: bold;
+        }
+        
+        .error-list {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .error-list h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .error-list ul {
+            list-style: none;
+            color: #856404;
+        }
+        
+        .error-list li {
+            padding: 5px 0;
+        }
+        
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+        
+        .back-button:hover {
+            background: #f0f2ff;
+            transform: translateX(-5px);
+        }
+        
+        @media (max-width: 768px) {
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            table {
+                font-size: 0.85em;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔒 Security Scan Results</h1>
+        <p>Comprehensive analysis completed • Scan ID: {{ scan_id[:8] }}...</p>
+        <a href="/" class="back-button">← New Scan</a>
+    </div>
+    
+    {% if errors %}
+    <div class="error-list">
+        <h4>⚠️ Some scanners encountered issues:</h4>
+        <ul>
+            {% for error in errors %}
+            <li>• {{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    
+    <div class="summary-cards">
+        <div class="summary-card">
+            <div class="number total">{{ summary.total }}</div>
+            <div class="label">Total Issues</div>
+        </div>
+        <div class="summary-card">
+            <div class="number critical">{{ summary.by_severity.CRITICAL }}</div>
+            <div class="label">Critical</div>
+        </div>
+        <div class="summary-card">
+            <div class="number high">{{ summary.by_severity.HIGH }}</div>
+            <div class="label">High</div>
+        </div>
+        <div class="summary-card">
+            <div class="number medium">{{ summary.by_severity.MEDIUM }}</div>
+            <div class="label">Medium</div>
+        </div>
+        <div class="summary-card">
+            <div class="number low">{{ summary.by_severity.LOW }}</div>
+            <div class="label">Low</div>
+        </div>
+        <div class="summary-card">
+            <div class="number" style="color: #5e35b1;">{{ summary.files_affected }}</div>
+            <div class="label">Files Affected</div>
+        </div>
+    </div>
+    
+    <div class="filters">
+        <h3>🔍 Filters</h3>
+        
+        <input type="text" class="search-box" id="searchBox" placeholder="Search by description, file, or CWE...">
+        
+        <div class="filter-group">
+            <strong style="margin-right: 10px;">Severity:</strong>
+            <button class="filter-button active" data-filter="severity" data-value="all">All</button>
+            <button class="filter-button" data-filter="severity" data-value="CRITICAL">Critical</button>
+            <button class="filter-button" data-filter="severity" data-value="HIGH">High</button>
+            <button class="filter-button" data-filter="severity" data-value="MEDIUM">Medium</button>
+            <button class="filter-button" data-filter="severity" data-value="LOW">Low</button>
+        </div>
+        
+        <div class="filter-group">
+            <strong style="margin-right: 10px;">Tool:</strong>
+            <button class="filter-button active" data-filter="tool" data-value="all">All</button>
+            {% for tool in summary.by_tool.keys() %}
+            <button class="filter-button" data-filter="tool" data-value="{{ tool }}">{{ tool }}</button>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="export-buttons">
+        <button class="export-btn" onclick="exportToJSON()">📥 Export JSON</button>
+        <button class="export-btn" onclick="exportToCSV()">📊 Export CSV</button>
+        <button class="export-btn" onclick="window.print()">🖨️ Print Report</button>
+    </div>
+    
+    <div class="results-container">
+        <table id="resultsTable">
+            <thead>
+                <tr>
+                    <th onclick="sortTable(0)">Tool <span class="sort-icon">⇅</span></th>
+                    <th onclick="sortTable(1)">Severity <span class="sort-icon">⇅</span></th>
+                    <th onclick="sortTable(2)">Type/ID <span class="sort-icon">⇅</span></th>
+                    <th onclick="sortTable(3)">Description <span class="sort-icon">⇅</span></th>
+                    <th onclick="sortTable(4)" style="min-width: 200px;">📁 File Location <span class="sort-icon">⇅</span></th>
+                    <th onclick="sortTable(5)" style="min-width: 80px;">📍 Line <span class="sort-icon">⇅</span></th>
+                    <th onclick="sortTable(6)">CWE <span class="sort-icon">⇅</span></th>
+                    <th onclick="sortTable(7)">CVSS <span class="sort-icon">⇅</span></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                {% for result in results %}
+                <tr data-severity="{{ result.severity }}" data-tool="{{ result.tool }}">
+                    <td><span class="tool-badge">{{ result.tool }}</span></td>
+                    <td><span class="severity-badge severity-{{ result.severity }}">{{ result.severity }}</span></td>
+                    <td><code class="code-snippet">{{ result.type }}</code></td>
+                    <td class="description-cell" title="{{ result.description }}">{{ result.description }}</td>
+                    <td>
+                        <div class="file-path" title="{{ result.file }}">
+                            <span style="color: #666;">📄</span>
+                            <code style="background: #f8f9fa; padding: 3px 6px; border-radius: 3px; font-size: 0.85em;">{{ result.file }}</code>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if result.line != 'N/A' %}
+                        <span class="line-number-badge">
+                            Line {{ result.line }}
+                        </span>
+                        {% else %}
+                        <span class="line-number-badge na">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ result.cwe }}</td>
+                    <td>{{ result.cvss }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="no-results" id="noResults" style="display: none;">
+            <h3>No results match your filters</h3>
+            <p>Try adjusting your search or filter criteria</p>
+        </div>
+    </div>
+    
+    <!-- Detail Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔍 Vulnerability Details</h2>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const scanId = "{{ scan_id }}";
+        const allResults = {{ results|tojson }};
+        
+        let currentFilters = {
+            severity: 'all',
+            tool: 'all',
+            search: ''
+        };
+        
+        // Show modal with details
+        function showModal(index) {
+            const result = allResults[index];
+            const modal = document.getElementById('detailModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            modalBody.innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">🔧 Scanning Tool</div>
+                    <div class="detail-value">
+                        <span class="tool-badge">${result.tool}</span>
+                    </div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">⚠️ Severity</div>
+                    <div class="detail-value">
+                        <span class="severity-badge severity-${result.severity}">${result.severity}</span>
+                    </div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">🏷️ Vulnerability Type</div>
+                    <div class="detail-value">
+                        <code style="display: inline-block; padding: 5px 10px;">${result.type}</code>
+                    </div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">📝 Description</div>
+                    <div class="detail-value">${result.description}</div>
+                </div>
+                
+                <div class="detail-row" style="background: #fff3e0;">
+                    <div class="detail-label">📄 File Location</div>
+                    <div class="detail-value">
+                        <code>${result.file}</code>
+                    </div>
+                </div>
+                
+                <div class="detail-row" style="background: #e3f2fd;">
+                    <div class="detail-label">📍 Line Number</div>
+                    <div class="detail-value">
+                        <span class="line-number-badge" style="display: inline-block;">
+                            ${result.line !== 'N/A' ? 'Line ' + result.line : 'N/A'}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">🔐 CWE (Common Weakness Enumeration)</div>
+                    <div class="detail-value">${result.cwe}</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">📊 CVSS Score</div>
+                    <div class="detail-value">${result.cvss}</div>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+        
+        // Add click handlers to table rows
+        document.addEventListener('DOMContentLoaded', function() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach((row, index) => {
+                row.addEventListener('click', function() {
+                    showModal(index);
+                });
+            });
+        });
+        
+        // Filter buttons
+        document.querySelectorAll('.filter-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const filterType = this.dataset.filter;
+                const filterValue = this.dataset.value;
+                
+                // Update active state
+                this.parentElement.querySelectorAll('.filter-button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Update filter
+                currentFilters[filterType] = filterValue;
+                applyFilters();
+            });
+        });
+        
+        // Search box
+        document.getElementById('searchBox').addEventListener('input', function(e) {
+            currentFilters.search = e.target.value.toLowerCase();
+            applyFilters();
+        });
+        
+        // Apply filters
+        function applyFilters() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+                const severity = row.dataset.severity;
+                const tool = row.dataset.tool;
+                const text = row.textContent.toLowerCase();
+                
+                const severityMatch = currentFilters.severity === 'all' || severity === currentFilters.severity;
+                const toolMatch = currentFilters.tool === 'all' || tool === currentFilters.tool;
+                const searchMatch = currentFilters.search === '' || text.includes(currentFilters.search);
+                
+                if (severityMatch && toolMatch && searchMatch) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+        
+        // Sort table
+        let sortDirection = {};
+        function sortTable(columnIndex) {
+            const table = document.getElementById('resultsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            // Toggle sort direction
+            const key = `col${columnIndex}`;
+            sortDirection[key] = !sortDirection[key];
+            const ascending = sortDirection[key];
+            
+            rows.sort((a, b) => {
+                const aValue = a.cells[columnIndex].textContent.trim();
+                const bValue = b.cells[columnIndex].textContent.trim();
+                
+                // Numeric comparison for CVSS
+                if (columnIndex === 7) {
+                    const aNum = parseFloat(aValue) || 0;
+                    const bNum = parseFloat(bValue) || 0;
+                    return ascending ? aNum - bNum : bNum - aNum;
+                }
+                
+                // String comparison
+                return ascending 
+                    ? aValue.localeCompare(bValue)
+                    : bValue.localeCompare(aValue);
+            });
+            
+            rows.forEach(row => tbody.appendChild(row));
+            
+            // Update sort icons
+            document.querySelectorAll('.sort-icon').forEach(icon => {
+                icon.textContent = '⇅';
+            });
+            table.querySelectorAll('th')[columnIndex].querySelector('.sort-icon').textContent = 
+                ascending ? '↑' : '↓';
+        }
+        
+        // Export to JSON
+        function exportToJSON() {
+            const dataStr = JSON.stringify(allResults, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `security_scan_${scanId}.json`;
+            link.click();
+        }
+        
+        // Export to CSV
+        function exportToCSV() {
+            const headers = ['Tool', 'Severity', 'Type', 'Description', 'File', 'Line', 'CWE', 'CVSS'];
+            const csvRows = [headers.join(',')];
+            
+            allResults.forEach(result => {
+                const row = [
+                    result.tool,
+                    result.severity,
+                    result.type,
+                    `"${result.description.replace(/"/g, '""')}"`,
+                    result.file,
+                    result.line,
+                    result.cwe,
+                    result.cvss
+                ];
+                csvRows.push(row.join(','));
+            });
+            
+            const csvString = csvRows.join('\n');
+            const blob = new Blob([csvString], {type: 'text/csv'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `security_scan_${scanId}.csv`;
+            link.click();
+        }
+    </script>
+</body>
+</html>

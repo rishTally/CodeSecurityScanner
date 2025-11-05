@@ -1,0 +1,126 @@
+╔══════════════════════════════════════════════════════════════════╗
+║                  ✨ NEW FEATURES ADDED ✨                        ║
+╚══════════════════════════════════════════════════════════════════╝
+
+🎯 FILE & LINE NUMBER DISPLAY
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📄 FEATURE 1: Enhanced File Path Display
+   ┌────────────────────────────────────────────────┐
+   │ 📄 Controllers/UserController.cs               │
+   └────────────────────────────────────────────────┘
+   
+   ✅ File icon for easy recognition
+   ✅ Monospace font (code-style)
+   ✅ Hover to see full path
+   ✅ Copy-friendly format
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📍 FEATURE 2: Prominent Line Number Badges
+   ┌──────────────┐
+   │   Line 45    │ ← Gradient purple badge
+   └──────────────┘
+   
+   ✅ Eye-catching gradient design
+   ✅ Bold, centered text
+   ✅ Shows line ranges (45-48)
+   ✅ Gray badge for N/A
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔍 FEATURE 3: Click-to-View Details Modal
+
+   Click any table row to see:
+   
+   ╔════════════════════════════════════╗
+   ║  🔍 Vulnerability Details          ║
+   ╠════════════════════════════════════╣
+   ║  🔧 Tool: Semgrep                  ║
+   ║  ⚠️  Severity: HIGH                 ║
+   ║  🏷️  Type: sql-injection            ║
+   ║  📝 Description: ...               ║
+   ║  📄 File: UserController.cs        ║
+   ║  📍 Line: 45                       ║
+   ║  🔐 CWE: CWE-89                    ║
+   ║  📊 CVSS: 7.5                      ║
+   ╚════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 RESULTS TABLE (New Layout)
+
+┌──────────┬──────────┬────────────┬─────────────────┬────────────────────────┬──────────────┬─────────┬──────┐
+│   Tool   │ Severity │    Type    │  Description    │      📄 File           │  📍 Line     │   CWE   │ CVSS │
+├──────────┼──────────┼────────────┼─────────────────┼────────────────────────┼──────────────┼─────────┼──────┤
+│ Semgrep  │   HIGH   │ sql-inject │ SQL injection   │ 📄 UserController.cs   │  Line 45     │ CWE-89  │ N/A  │
+│          │          │            │ vulnerability   │                        │              │         │      │
+├──────────┼──────────┼────────────┼─────────────────┼────────────────────────┼──────────────┼─────────┼──────┤
+│ Trivy    │ CRITICAL │ CVE-2024-  │ Vulnerable pkg  │ 📄 packages.config     │     N/A      │ CWE-798 │ 9.8  │
+│          │          │ 12345      │                 │ → Newtonsoft.Json      │              │         │      │
+└──────────┴──────────┴────────────┴─────────────────┴────────────────────────┴──────────────┴─────────┴──────┘
+         ↑                                              ↑                        ↑
+    Click any row                               Now PROMINENT!              Eye-catching badges!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 BENEFITS FOR YOUR RESEARCH
+
+✅ Precise Tracking
+   Know EXACTLY where vulnerabilities occur
+   
+✅ Pattern Recognition  
+   Identify if certain files/locations are vulnerable
+   
+✅ Better Reporting
+   "12 SQL injections found in UserController.cs 
+    at lines 45, 67, 89..."
+   
+✅ Easy Verification
+   Jump directly to the problematic code
+   
+✅ Spatial Analysis
+   Map vulnerability distribution across codebase
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📥 EXPORT FORMATS (Updated)
+
+JSON:
+{
+  "file": "Controllers/UserController.cs",
+  "line": "45",
+  "type": "sql-injection",
+  ...
+}
+
+CSV:
+Tool,File,Line,Type,...
+Semgrep,Controllers/UserController.cs,45,sql-injection,...
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 HOW TO USE
+
+1. Run a scan (same as before)
+2. View results table
+3. Notice prominent file paths and line numbers
+4. Click any row for detailed view
+5. Export with full location data
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 FILES UPDATED
+
+✓ app.py - Enhanced parsing functions
+✓ templates/results.html - New styling and modal
+✓ FEATURE_UPDATE.md - Detailed documentation
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎉 The file and line information is now IMPOSSIBLE to miss!
+
+Just restart your Flask app and scan a project to see the changes!
+
+╚══════════════════════════════════════════════════════════════════╝
